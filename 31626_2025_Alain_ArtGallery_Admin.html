@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auction House &mdash; Admin Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  :root {
+    --black: #121110; --panel: #1A1815; --line: #322E24;
+    --gold: #C9A464; --gold-bright: #E4C583;
+    --sage: #7C8B72; --rust: #A85C3F; --rust-bright: #C97552;
+    --parchment: #EFE7D8; --stone: #8B8477;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--black); color: var(--parchment); font-family: 'Inter', sans-serif; }
+
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 5vw; border-bottom: 1px solid var(--line);
+  }
+  .brand { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 18px; }
+  .brand span { color: var(--gold); }
+  nav .tag { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--stone); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 5vw; border-bottom: 1px dashed var(--line); flex-wrap: wrap; gap: 12px;
+  }
+  .toolbar .msg { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--stone); }
+  .toolbar .msg.live { color: var(--sage); }
+  .btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    border: none; padding: 9px 16px; cursor: pointer;
+  }
+  .btn-gold { background: var(--gold); color: var(--black); }
+  .btn-gold:hover { background: var(--gold-bright); }
+  .btn-sage { background: var(--sage); color: var(--black); }
+  .btn-rust { background: var(--rust); color: var(--parchment); }
+  .btn-rust:hover { background: var(--rust-bright); }
+  .btn-ghost { background: none; border: 1px solid var(--line); color: var(--stone); }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--parchment); }
+
+  main { padding: 40px 5vw 80px; display: grid; gap: 40px; }
+  section h2 {
+    font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 4px;
+  }
+  section .sub { font-size: 12px; color: var(--stone); margin-bottom: 20px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); }
+  th {
+    text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--stone); padding: 12px 14px; border-bottom: 1px solid var(--line);
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid rgba(50,46,36,0.6); font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  td.num { font-family: 'IBM Plex Mono', monospace; color: var(--gold); }
+  .badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 8px; border: 1px solid;
+  }
+  .b-live { color: var(--gold-bright); border-color: var(--gold); }
+  .b-scheduled { color: var(--stone); border-color: var(--line); }
+  .b-closed { color: var(--sage); border-color: var(--sage); }
+  .b-verified { color: var(--sage); border-color: var(--sage); }
+  .b-pending { color: var(--rust-bright); border-color: var(--rust); }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 14px; background: var(--panel); border: 1px solid var(--line); padding: 22px; }
+  .form-grid label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--stone); display: block; margin-bottom: 6px; }
+  .form-grid select, .form-grid input {
+    width: 100%; background: var(--black); border: 1px solid var(--line); color: var(--parchment);
+    padding: 9px 10px; font-size: 13px; font-family: 'Inter', sans-serif;
+  }
+  .form-grid .actions { display: flex; align-items: flex-end; }
+
+  .sql-box {
+    background: #0D0C0A; border: 1px solid var(--gold); padding: 16px 18px; margin-top: 10px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--gold-bright);
+    white-space: pre-wrap; word-break: break-word; position: relative; display: none;
+  }
+  .sql-box.show { display: block; }
+  .sql-box .copy-btn {
+    position: absolute; top: 10px; right: 10px; background: var(--gold); color: var(--black);
+    border: none; padding: 5px 10px; font-family: 'IBM Plex Mono', monospace; font-size: 9px;
+    letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+  }
+  .sql-label {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--stone); margin-top: 14px;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">KIGALI <span>FINE ART</span> AUCTIONS</div>
+  <div class="tag">Admin Console &middot; Alain_ArtGallery_DB</div>
+</nav>
+
+<div class="toolbar">
+  <div class="msg" id="statusMsg">Showing sample catalogue data.</div>
+  <div>
+    <button class="btn btn-ghost" onclick="refreshLiveData()">Refresh</button>
+  </div>
+</div>
+
+<main>
+
+  <section id="auctionsSection">
+    <h2>Active &amp; Scheduled Auctions</h2>
+    <div class="sub">Review current bidding, then accept the winning bid to close an auction.</div>
+    <table>
+      <thead>
+        <tr><th>Auction</th><th>Artwork</th><th>Status</th><th>Current High Bid</th><th>Leading Bidder</th><th>Action</th></tr>
+      </thead>
+      <tbody id="auctionsBody"></tbody>
+    </table>
+    <div class="sql-label">Generated PL/SQL (run in SQL Developer to apply for real):</div>
+    <div class="sql-box" id="auctionSql"><button class="copy-btn" onclick="copySql('auctionSql')">Copy</button><span id="auctionSqlText"></span></div>
+  </section>
+
+  <section id="catalogueSection">
+    <h2>Artwork Catalogue</h2>
+    <div class="sub">All catalogued works. Add a new piece below to expand the collection.</div>
+    <table>
+      <thead><tr><th>ID</th><th>Title</th><th>Artist</th><th>Medium</th><th>Year</th><th>Starting Price</th><th>Status</th></tr></thead>
+      <tbody id="catalogueBody"></tbody>
+    </table>
+
+    <div class="form-grid" style="margin-top:18px;">
+      <div>
+        <label>Title</label>
+        <input type="text" id="newTitle" placeholder="e.g. Morning Rain">
+      </div>
+      <div>
+        <label>Artist</label>
+        <select id="newArtist"></select>
+      </div>
+      <div>
+        <label>Medium</label>
+        <input type="text" id="newMedium" placeholder="e.g. Oil on Canvas">
+      </div>
+      <div>
+        <label>Year Created</label>
+        <input type="number" id="newYear" placeholder="2026" min="1900" max="2100">
+      </div>
+      <div>
+        <label>Starting Price (RWF)</label>
+        <input type="number" id="newPrice" placeholder="e.g. 400000">
+      </div>
+      <div class="actions">
+        <button class="btn btn-gold" onclick="addArtwork()">Add Artwork</button>
+      </div>
+    </div>
+    <div class="sql-label">Generated PL/SQL:</div>
+    <div class="sql-box" id="artworkSql"><button class="copy-btn" onclick="copySql('artworkSql')">Copy</button><span id="artworkSqlText"></span></div>
+  </section>
+
+  <section id="scheduleSection">
+    <h2>Schedule a New Auction</h2>
+    <div class="sub">Pick an artwork, set the window and reserve price, then generate the schedule statement.</div>
+    <div class="form-grid">
+      <div>
+        <label>Artwork</label>
+        <select id="schArtwork"></select>
+      </div>
+      <div>
+        <label>Start (hours from now)</label>
+        <input type="number" id="schStart" value="0" min="0">
+      </div>
+      <div>
+        <label>Duration (hours)</label>
+        <input type="number" id="schDuration" value="2" min="1">
+      </div>
+      <div>
+        <label>Reserve Price (RWF)</label>
+        <input type="number" id="schReserve" placeholder="e.g. 500000">
+      </div>
+      <div class="actions">
+        <button class="btn btn-gold" onclick="generateScheduleSql()">Schedule Auction</button>
+      </div>
+    </div>
+    <div class="sql-label">Generated PL/SQL:</div>
+    <div class="sql-box" id="scheduleSql"><button class="copy-btn" onclick="copySql('scheduleSql')">Copy</button><span id="scheduleSqlText"></span></div>
+  </section>
+
+  <section id="artistsSection">
+    <h2>Artist Verification</h2>
+    <div class="sub">Verify pending artist profiles before their work can be listed for auction.</div>
+    <table>
+      <thead><tr><th>Artist</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="artistsBody"></tbody>
+    </table>
+    <div class="sql-label">Generated PL/SQL:</div>
+    <div class="sql-box" id="artistSql"><button class="copy-btn" onclick="copySql('artistSql')">Copy</button><span id="artistSqlText"></span></div>
+  </section>
+
+  <section id="auditSection">
+    <h2>Audit Log</h2>
+    <div class="sub">Recent changes captured automatically by the database triggers.</div>
+    <table>
+      <thead><tr><th>Table</th><th>Operation</th><th>Changed By</th><th>When</th><th>Details</th></tr></thead>
+      <tbody id="auditBody"></tbody>
+    </table>
+  </section>
+
+</main>
+
+<script>
+let artists = [
+  { id:1, name:'Diane Uwimana', email:'diane.uwimana@example.com', verified:true },
+  { id:2, name:'Emmanuel Rugamba', email:'emmanuel.rugamba@example.com', verified:true },
+  { id:3, name:'Solange Keza', email:'solange.keza@example.com', verified:false },
+  { id:4, name:'Patrick Nshimiyimana', email:'patrick.nshimiyimana@example.com', verified:true },
+  { id:5, name:'Grace Mutesi', email:'grace.mutesi@example.com', verified:true }
+];
+
+let artworks = [
+  { id:1, title:'City at Dusk', artistId:1, artistName:'Diane Uwimana', medium:'Oil on Canvas', year:2024, price:500000, status:'Sold' },
+  { id:2, title:'Ancestral Form', artistId:2, artistName:'Emmanuel Rugamba', medium:'Bronze Sculpture', year:2023, price:800000, status:'Sold' },
+  { id:3, title:'Kigali Mornings', artistId:1, artistName:'Diane Uwimana', medium:'Acrylic on Canvas', year:2025, price:350000, status:'Available' },
+  { id:4, title:'Silent Rhythm', artistId:2, artistName:'Emmanuel Rugamba', medium:'Bronze Sculpture', year:2024, price:650000, status:'InAuction' },
+  { id:5, title:'Ubwoba', artistId:3, artistName:'Solange Keza', medium:'Digital Print', year:2025, price:280000, status:'Sold' },
+  { id:6, title:'Harvest Season', artistId:4, artistName:'Patrick Nshimiyimana', medium:'Wood Sculpture', year:2023, price:720000, status:'InAuction' },
+  { id:7, title:'Streets of Kigali', artistId:5, artistName:'Grace Mutesi', medium:'Photography', year:2025, price:200000, status:'Available' }
+];
+
+let auctions = [
+  { id:1, artwork:'City at Dusk', status:'Closed', highBid:500000, bidder:'Aline Uwase' },
+  { id:2, artwork:'Ancestral Form', status:'Closed', highBid:900000, bidder:'Aline Uwase' },
+  { id:3, artwork:'Ubwoba', status:'Closed', highBid:260000, bidder:'Eric Habimana' },
+  { id:4, artwork:'Silent Rhythm', status:'Live', highBid:680000, bidder:'Patrick Niyonzima' },
+  { id:5, artwork:'Harvest Season', status:'Scheduled', highBid:0, bidder:null }
+];
+
+let auditLog = [
+  { table:'BID', op:'INSERT', by:'ALAIN_ARTGALLERY_DB', when:'2026-07-28 21:40', details:'BidID=8 AuctionID=4 BidderID=6 Amount=680000' },
+  { table:'ARTWORK', op:'UPDATE', by:'ALAIN_ARTGALLERY_DB', when:'2026-07-28 21:38', details:'ArtworkID=4 OldStatus=Available NewStatus=InAuction' },
+  { table:'BID', op:'INSERT', by:'ALAIN_ARTGALLERY_DB', when:'2026-07-28 21:35', details:'BidID=7 AuctionID=3 BidderID=3 Amount=260000' }
+];
+
+function renderAuctions() {
+  document.getElementById('auctionsBody').innerHTML = auctions.map(a => `
+    <tr>
+      <td>#${a.id}</td>
+      <td>${a.artwork}</td>
+      <td><span class="badge b-${a.status.toLowerCase()}">${a.status}</span></td>
+      <td class="num">${a.highBid ? a.highBid.toLocaleString() + ' RWF' : '&mdash;'}</td>
+      <td>${a.bidder || '&mdash;'}</td>
+      <td>${a.status !== 'Closed' && a.bidder ? `<button class="btn btn-rust" onclick="acceptBid(${a.id})">Accept &amp; Close</button>` : (a.status === 'Closed' ? '&mdash;' : '<span style="color:var(--stone);font-size:11px;">No bids yet</span>')}</td>
+    </tr>
+  `).join('');
+}
+
+function acceptBid(auctionId) {
+  const a = auctions.find(x => x.id === auctionId);
+  a.status = 'Closed';
+  renderAuctions();
+
+  const sql = `BEGIN
+  PKG_AUCTION.close_auction(${auctionId});
+  PKG_AUCTION.process_payment(${auctionId}, ${a.highBid}, 'Card'); -- adjust payment method as needed
+END;
+/`;
+  document.getElementById('auctionSqlText').textContent = sql;
+  document.getElementById('auctionSql').classList.add('show');
+}
+
+function renderScheduleOptions() {
+  const available = artworks.filter(a => a.status === 'Available');
+  document.getElementById('schArtwork').innerHTML = available.length
+    ? available.map(a => `<option value="${a.id}">${a.title} (ID ${a.id})</option>`).join('')
+    : '<option value="">No available artworks</option>';
+}
+
+function renderCatalogue() {
+  const artistLookup = {}; artists.forEach(a => artistLookup[a.id] = a.name);
+  document.getElementById('catalogueBody').innerHTML = artworks.map(a => `
+    <tr>
+      <td>${a.id}</td>
+      <td>${a.title}</td>
+      <td>${a.artistName || artistLookup[a.artistId] || '&mdash;'}</td>
+      <td style="color:var(--stone);font-size:12px;">${a.medium || '&mdash;'}</td>
+      <td>${a.year || '&mdash;'}</td>
+      <td class="num">${a.price ? a.price.toLocaleString()+' RWF' : '&mdash;'}</td>
+      <td><span class="badge b-${(a.status||'').toLowerCase()}">${a.status === 'InAuction' ? 'In Auction' : a.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+function populateNewArtistSelect() {
+  document.getElementById('newArtist').innerHTML = artists.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+}
+
+function addArtwork() {
+  const title = document.getElementById('newTitle').value.trim();
+  const artistId = Number(document.getElementById('newArtist').value);
+  const medium = document.getElementById('newMedium').value.trim() || 'Mixed Media';
+  const year = Number(document.getElementById('newYear').value) || new Date().getFullYear();
+  const price = Number(document.getElementById('newPrice').value);
+
+  if (!title) { alert('Enter a title for the artwork.'); return; }
+  if (!price || price <= 0) { alert('Enter a valid starting price.'); return; }
+
+  const newId = Math.max(0, ...artworks.map(a => a.id)) + 1;
+  const artistName = artists.find(a => a.id === artistId)?.name || 'Unknown';
+
+  artworks.push({ id:newId, title, artistId, artistName, medium, year, price, status:'Available' });
+  renderCatalogue();
+  renderScheduleOptions();
+
+  const sql = `INSERT INTO ARTWORK (ArtistID, Title, Medium, YearCreated, StartingPrice)
+VALUES (${artistId}, '${title.replace(/'/g,"''")}', '${medium.replace(/'/g,"''")}', ${year}, ${price});
+COMMIT;`;
+  document.getElementById('artworkSqlText').textContent = sql;
+  document.getElementById('artworkSql').classList.add('show');
+
+  document.getElementById('newTitle').value = '';
+  document.getElementById('newMedium').value = '';
+  document.getElementById('newYear').value = '';
+  document.getElementById('newPrice').value = '';
+}
+
+function generateScheduleSql() {
+  const artworkId = document.getElementById('schArtwork').value;
+  const startHrs = Number(document.getElementById('schStart').value) || 0;
+  const durHrs = Number(document.getElementById('schDuration').value) || 1;
+  const reserve = Number(document.getElementById('schReserve').value);
+
+  if (!artworkId) { alert('No available artwork selected.'); return; }
+  if (!reserve || reserve <= 0) { alert('Enter a valid reserve price.'); return; }
+
+  const sql = `DECLARE
+  v_auction_id AUCTION.AuctionID%TYPE;
+BEGIN
+  PKG_AUCTION.schedule_auction(
+    ${artworkId},
+    SYSTIMESTAMP + INTERVAL '${startHrs}' HOUR,
+    SYSTIMESTAMP + INTERVAL '${startHrs + durHrs}' HOUR,
+    ${reserve},
+    v_auction_id
+  );
+  DBMS_OUTPUT.PUT_LINE('New Auction ID: ' || v_auction_id);
+END;
+/`;
+  document.getElementById('scheduleSqlText').textContent = sql;
+  document.getElementById('scheduleSql').classList.add('show');
+}
+
+function renderArtists() {
+  document.getElementById('artistsBody').innerHTML = artists.map(ar => `
+    <tr>
+      <td>${ar.name}</td>
+      <td style="color:var(--stone);font-size:12px;">${ar.email}</td>
+      <td><span class="badge ${ar.verified ? 'b-verified' : 'b-pending'}">${ar.verified ? 'Verified' : 'Pending'}</span></td>
+      <td>${ar.verified ? '&mdash;' : `<button class="btn btn-sage" onclick="verifyArtist(${ar.id})">Verify</button>`}</td>
+    </tr>
+  `).join('');
+}
+
+function verifyArtist(id) {
+  const ar = artists.find(a => a.id === id);
+  ar.verified = true;
+  renderArtists();
+
+  const sql = `BEGIN
+  proc_verify_artist(${id});
+END;
+/`;
+  document.getElementById('artistSqlText').textContent = sql;
+  document.getElementById('artistSql').classList.add('show');
+}
+
+function renderAudit() {
+  document.getElementById('auditBody').innerHTML = auditLog.map(l => `
+    <tr>
+      <td>${l.table}</td>
+      <td>${l.op}</td>
+      <td style="font-size:11px;color:var(--stone);">${l.by}</td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px;">${l.when}</td>
+      <td style="font-size:12px;color:var(--stone);">${l.details}</td>
+    </tr>
+  `).join('');
+}
+
+function copySql(boxId) {
+  const text = document.getElementById(boxId).querySelector('span').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById(boxId).querySelector('.copy-btn');
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = old, 1500);
+  });
+}
+
+// ============================================================
+// LIVE DATA LOADING
+// ============================================================
+let fileHandles = null;
+
+async function refreshLiveData() {
+  if (fileHandles) {
+    await readAndApply(fileHandles);
+    return;
+  }
+  if ('showOpenFilePicker' in window) {
+    try {
+      fileHandles = await window.showOpenFilePicker({
+        multiple: true,
+        types: [{ description: 'CSV files', accept: { 'text/csv': ['.csv'] } }]
+      });
+      await readAndApply(fileHandles);
+    } catch (err) { if (err.name !== 'AbortError') console.error(err); }
+  } else {
+    const input = document.createElement('input');
+    input.type = 'file'; input.multiple = true; input.accept = '.csv';
+    input.onchange = () => handleFiles(Array.from(input.files));
+    input.click();
+  }
+}
+async function readAndApply(handles) {
+  const files = await Promise.all(handles.map(h => h.getFile()));
+  handleFiles(files);
+}
+
+function handleFiles(files) {
+  let loaded = 0;
+  const found = {};
+  files.forEach(file => {
+    Papa.parse(file, {
+      header: true, skipEmptyLines: true,
+      complete: function(res) {
+        const cols = res.meta.fields.map(f => f.trim().toUpperCase());
+        if (cols.includes('ARTISTID') && cols.includes('CONTACTEMAIL')) found.artist = res.data;
+        else if (cols.includes('ARTWORKID') && cols.includes('STARTINGPRICE')) found.artwork = res.data;
+        else if (cols.includes('AUCTIONID') && cols.includes('RESERVEPRICE')) found.auction = res.data;
+        else if (cols.includes('TABLENAME') && cols.includes('OPERATION')) found.audit = res.data;
+        loaded++;
+        if (loaded === files.length) applyLiveData(found);
+      }
+    });
+  });
+}
+
+function applyLiveData(found) {
+  const parts = [];
+  if (found.artist) {
+    artists = found.artist.map(r => ({ id:Number(r.ARTISTID), name:r.NAME, email:r.CONTACTEMAIL, verified: r.VERIFIEDSTATUS === 'Y' }));
+    renderArtists();
+    populateNewArtistSelect();
+    parts.push('artists');
+  }
+  if (found.artwork) {
+    const artistLookup = {}; artists.forEach(a => artistLookup[a.id] = a.name);
+    artworks = found.artwork.map(r => ({
+      id:Number(r.ARTWORKID), title:r.TITLE, artistId:Number(r.ARTISTID),
+      artistName: artistLookup[Number(r.ARTISTID)] || ('Artist #'+r.ARTISTID),
+      medium:r.MEDIUM, year:r.YEARCREATED, price:Number(r.STARTINGPRICE)||0, status:r.STATUS
+    }));
+    renderCatalogue();
+    renderScheduleOptions();
+    parts.push('artworks');
+  }
+  if (found.auction) {
+    const artworkLookup = {}; artworks.forEach(a => artworkLookup[a.id] = a.title);
+    auctions = found.auction.map(r => ({
+      id: Number(r.AUCTIONID),
+      artwork: artworkLookup[Number(r.ARTWORKID)] || ('Artwork #'+r.ARTWORKID),
+      status: r.STATUS,
+      highBid: Number(r.CURRENTHIGHESTBID) || 0,
+      bidder: r.WINNINGBIDDERID ? 'Bidder #' + r.WINNINGBIDDERID : null
+    }));
+    renderAuctions();
+    parts.push('auctions');
+  }
+  if (found.audit) {
+    auditLog = found.audit.slice(0,15).map(r => ({
+      table: r.TABLENAME, op: r.OPERATION, by: r.CHANGEDBY, when: r.CHANGEDATE, details: r.DETAILS
+    }));
+    renderAudit();
+    parts.push('audit log');
+  }
+  const msg = document.getElementById('statusMsg');
+  msg.classList.add('live');
+  msg.textContent = `Loaded: ${parts.join(', ')} \u2014 refreshed at ${new Date().toLocaleTimeString()}`;
+}
+
+renderAuctions();
+renderScheduleOptions();
+renderCatalogue();
+populateNewArtistSelect();
+renderArtists();
+renderAudit();
+</script>
+
+</body>
+</html>

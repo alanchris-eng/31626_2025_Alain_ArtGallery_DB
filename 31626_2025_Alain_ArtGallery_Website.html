@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kigali Fine Art Auctions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  :root {
+    --black: #121110;
+    --panel: #1A1815;
+    --line: #322E24;
+    --gold: #C9A464;
+    --gold-bright: #E4C583;
+    --sage: #7C8B72;
+    --parchment: #EFE7D8;
+    --stone: #8B8477;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--black);
+    color: var(--parchment);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--gold); color: var(--black); }
+
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 6vw;
+    background: rgba(18,17,16,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+  }
+  .brand span { color: var(--gold); }
+  .navlinks { display: flex; gap: 34px; font-size: 13px; letter-spacing: 0.03em; }
+  .navlinks a { color: var(--stone); text-decoration: none; cursor: pointer; transition: color .2s; }
+  .navlinks a:hover, .navlinks a.active { color: var(--gold-bright); }
+
+  .hero {
+    padding: 90px 6vw 70px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 60px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--sage); margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: clamp(38px, 4.6vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero p {
+    margin-top: 22px; color: var(--stone); font-size: 15px; line-height: 1.7; max-width: 480px;
+  }
+  .hero-stats {
+    margin-top: 34px; display: flex; gap: 40px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .hero-stats .n { font-size: 26px; color: var(--gold); }
+  .hero-stats .l { font-size: 10px; color: var(--stone); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px; }
+  .hero-visual {
+    position: relative; height: 420px; display: grid; grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr; gap: 14px;
+  }
+  .hero-visual .tile { position: relative; overflow: hidden; border: 1px solid var(--line); }
+  .hero-visual .tile:nth-child(1) { grid-row: 1 / 3; }
+  .canvas-oil { background: linear-gradient(135deg,#4a2e1f,#8a5a34 40%,#c98f4d 70%,#4a2e1f); }
+  .canvas-bronze { background: linear-gradient(160deg,#3a2f1c,#8a6d3a 45%,#d9b878,#2a2115); }
+  .canvas-photo { background: linear-gradient(200deg,#1c2620,#4a5c4f 50%,#1c2620); filter: grayscale(0.3) contrast(1.1); }
+
+  .section { padding: 80px 6vw; }
+  .section-head {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 40px; border-bottom: 1px solid var(--line); padding-bottom: 20px;
+    flex-wrap: wrap; gap: 14px;
+  }
+  .section-head .eyebrow {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--sage); margin-bottom: 8px;
+  }
+  .section-head h2 { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 600; }
+  .filters { display: flex; gap: 10px; }
+  .filter-btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; background: none; border: 1px solid var(--line);
+    color: var(--stone); padding: 8px 14px; cursor: pointer; transition: all .2s;
+  }
+  .filter-btn:hover { border-color: var(--gold); color: var(--parchment); }
+  .filter-btn.active { background: var(--gold); border-color: var(--gold); color: var(--black); }
+
+  .gallery-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 22px;
+  }
+  .art-card {
+    position: relative; background: var(--panel); border: 1px solid var(--line);
+    cursor: pointer; overflow: hidden; transition: border-color .25s, transform .25s;
+  }
+  .art-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .art-canvas { height: 190px; position: relative; overflow: hidden; }
+  .art-canvas .spotlight {
+    position: absolute; inset: 0; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(circle 120px at var(--mx,50%) var(--my,50%), rgba(228,197,131,0.35), transparent 70%);
+  }
+  .art-card:hover .spotlight { opacity: 1; }
+  .status-badge {
+    position: absolute; top: 10px; left: 10px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 4px 8px; background: rgba(18,17,16,0.8); border: 1px solid;
+  }
+  .status-Available { color: var(--sage); border-color: var(--sage); }
+  .status-InAuction { color: var(--gold-bright); border-color: var(--gold); }
+  .status-Sold { color: var(--stone); border-color: var(--line); }
+  .art-info { padding: 16px 18px 18px; }
+  .art-info .medium { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--sage); letter-spacing: 0.05em; text-transform: uppercase; }
+  .art-info h3 { font-family: 'Playfair Display', serif; font-size: 18px; margin: 6px 0 4px; }
+  .art-info .artist { font-size: 12px; color: var(--stone); }
+  .art-info .price { margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--gold); }
+
+  .artists-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 20px; }
+  .artist-card { background: var(--panel); border: 1px solid var(--line); padding: 22px; }
+  .artist-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .artist-card h3 { font-family: 'Playfair Display', serif; font-size: 17px; margin-bottom: 4px; }
+  .verified {
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--gold);
+    border: 1px solid var(--gold); padding: 2px 6px; letter-spacing: 0.05em; white-space: nowrap;
+  }
+  .unverified { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--stone); border: 1px solid var(--line); padding: 2px 6px; }
+  .artist-card p { font-size: 12px; color: var(--stone); margin-top: 10px; line-height: 1.6; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 90;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .panel {
+    position: fixed; top: 0; right: -520px; width: min(480px, 92vw); height: 100%;
+    background: var(--black); border-left: 1px solid var(--line); z-index: 91;
+    transition: right .35s cubic-bezier(.2,.8,.2,1); overflow-y: auto;
+  }
+  .panel.open { right: 0; }
+  .panel-canvas { height: 260px; position: relative; }
+  .panel-close {
+    position: absolute; top: 16px; right: 16px; width: 34px; height: 34px;
+    background: rgba(18,17,16,0.7); border: 1px solid var(--line); color: var(--parchment);
+    cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center;
+  }
+  .panel-body { padding: 26px 28px 40px; }
+  .panel-body .lot { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 10px; }
+  .panel-body h2 { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 6px; }
+  .panel-body .by { color: var(--stone); font-size: 13px; margin-bottom: 22px; }
+  .bid-box { background: var(--panel); border: 1px solid var(--line); padding: 20px; margin: 20px 0; }
+  .bid-box .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--stone); margin-bottom: 6px; }
+  .bid-box .current { font-family: 'IBM Plex Mono', monospace; font-size: 26px; color: var(--gold); margin: 8px 0 16px; }
+  .bid-form { display: flex; gap: 8px; }
+  .bid-form input {
+    flex: 1; background: var(--black); border: 1px solid var(--line); color: var(--parchment);
+    padding: 10px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+  }
+  .bid-form button {
+    background: var(--gold); border: none; color: var(--black); padding: 10px 16px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+  }
+  .bid-form button:hover { background: var(--gold-bright); }
+  .bid-msg { font-size: 11px; margin-top: 8px; font-family: 'IBM Plex Mono', monospace; min-height: 14px; }
+  .bid-msg.err { color: #c97a6a; }
+  .bid-msg.ok { color: var(--sage); }
+  .bid-history { margin-top: 20px; }
+  .bid-history .h-title { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--stone); margin-bottom: 10px; }
+  .bid-history .entry { display: flex; justify-content: space-between; font-size: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .panel-body .desc { font-size: 13px; color: var(--stone); line-height: 1.7; margin-top: 22px; }
+  .backend-note {
+    margin-top: 28px; font-size: 11px; color: var(--stone); border-top: 1px dashed var(--line);
+    padding-top: 16px; line-height: 1.6;
+  }
+  #liveStatus {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 10px 14px;
+    border: 1px dashed var(--line); margin-bottom: 20px; color: var(--stone);
+  }
+  #liveStatus.live { border-color: var(--sage); color: var(--sage); }
+  .login-overlay {
+    position: fixed; inset: 0; background: rgba(10,9,8,0.92); z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-box {
+    background: var(--panel); border: 1px solid var(--gold); padding: 40px 44px;
+    width: min(420px, 90vw); text-align: center;
+  }
+  .login-box .eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--sage); text-transform: uppercase; margin-bottom: 14px; }
+  .login-box h2 { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 10px; }
+  .login-box p { font-size: 12px; color: var(--stone); margin-bottom: 24px; line-height: 1.6; }
+  .login-box select, .login-box input {
+    width: 100%; background: var(--black); border: 1px solid var(--line); color: var(--parchment);
+    padding: 12px 14px; font-family: 'Inter', sans-serif; font-size: 13px; margin-bottom: 12px;
+  }
+  .login-box .or { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--stone); margin: 14px 0; text-transform: uppercase; letter-spacing: 0.1em; }
+  .login-box button {
+    width: 100%; background: var(--gold); border: none; color: var(--black); padding: 13px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+  }
+  .login-box button:hover { background: var(--gold-bright); }
+  .paddle-preview {
+    margin-top: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--stone);
+  }
+  .user-badge {
+    display: flex; align-items: center; gap: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--stone);
+  }
+  .user-badge b { color: var(--gold-bright); }
+  .user-badge a { color: var(--sage); cursor: pointer; text-decoration: underline; }
+  .load-btn {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; background: var(--gold); color: var(--black); border: none;
+    padding: 8px 14px; cursor: pointer; margin-left: 12px;
+  }
+  .load-btn:hover { background: var(--gold-bright); }
+
+  footer {
+    padding: 40px 6vw; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--stone);
+  }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 50px; }
+    .hero-visual { height: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">KIGALI <span>FINE ART</span> AUCTIONS</div>
+  <div class="navlinks">
+    <a onclick="scrollToSection('gallery')" class="active">Gallery</a>
+    <a onclick="scrollToSection('artists')">Artists</a>
+    <a onclick="scrollToSection('about')">Provenance</a>
+  </div>
+  <div class="user-badge" id="userBadge"></div>
+</nav>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">Est. 2026 &middot; Kigali, Rwanda</div>
+    <h1>Where Rwandan art<br>finds its <em>next home</em></h1>
+    <p>A curated auction house for verified artists and collectors &mdash; every bid, sale, and certificate of provenance recorded with the rigor of a modern database, and the care of a real gallery.</p>
+    <div class="hero-stats">
+      <div><div class="n" id="statWorks">7</div><div class="l">Works Catalogued</div></div>
+      <div><div class="n" id="statArtists">5</div><div class="l">Artists</div></div>
+      <div><div class="n" id="statSales">1.66M</div><div class="l">RWF in Sales</div></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="tile"><div class="canvas-oil" style="position:absolute;inset:0;"></div></div>
+    <div class="tile"><div class="canvas-bronze" style="position:absolute;inset:0;"></div></div>
+    <div class="tile"><div class="canvas-photo" style="position:absolute;inset:0;"></div></div>
+  </div>
+</section>
+
+<section class="section" id="gallery">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">The Collection</div>
+      <h2>Browse Artworks</h2>
+    </div>
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterArt('All', this)">All</button>
+      <button class="filter-btn" onclick="filterArt('Available', this)">Available</button>
+      <button class="filter-btn" onclick="filterArt('InAuction', this)">In Auction</button>
+      <button class="filter-btn" onclick="filterArt('Sold', this)">Sold</button>
+    </div>
+  </div>
+  <div id="liveStatus">Showing sample catalogue data.
+    <button class="load-btn" onclick="refreshLiveData()">Refresh</button>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+<section class="section" id="artists">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">The Roster</div>
+      <h2>Featured Artists</h2>
+    </div>
+  </div>
+  <div class="artists-grid" id="artistsGrid"></div>
+</section>
+
+<section class="section" id="about" style="padding-top:0;">
+  <div class="section-head" style="border:none;">
+    <div>
+      <div class="eyebrow">How It Works</div>
+      <h2>Every Sale, Verified</h2>
+    </div>
+  </div>
+  <p style="max-width:640px;color:var(--stone);font-size:13px;line-height:1.8;">
+    Behind this catalogue sits a full Oracle database: verified artist profiles, timed auction cycles,
+    competitive bid validation, automatic provenance certificate generation on sale, and an immutable
+    payment ledger. This page is the public face of that system &mdash; every artwork, price, and status
+    you see here mirrors what's stored and enforced at the database layer.
+  </p>
+</section>
+
+<footer>
+  <span>Kigali Fine Art Auctions &mdash; DPR400210 Capstone Project</span>
+  <span>Ndayishimiye Alain Christian &middot; 31626/2025</span>
+</footer>
+
+<div class="overlay" id="overlay" onclick="closePanel()"></div>
+<div class="panel" id="panel">
+  <button class="panel-close" onclick="closePanel()">&times;</button>
+  <div class="panel-canvas" id="panelCanvas"></div>
+  <div class="panel-body" id="panelBody"></div>
+</div>
+
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="eyebrow">Welcome, Collector</div>
+    <h2>Sign In to Bid</h2>
+    <p>Select your registered bidder profile, or enter your name to browse and place bids for this session.</p>
+    <select id="bidderSelect">
+      <option value="">&mdash; Select a registered bidder &mdash;</option>
+    </select>
+    <div class="or">or</div>
+    <input type="text" id="bidderNameInput" placeholder="Enter your name">
+    <button onclick="signIn()">Enter Gallery</button>
+    <div class="paddle-preview" id="paddlePreview"></div>
+  </div>
+</div>
+
+<script>
+const CANVAS_BY_MEDIUM = {
+  'Oil on Canvas': 'canvas-oil',
+  'Acrylic on Canvas': 'canvas-oil',
+  'Bronze Sculpture': 'canvas-bronze',
+  'Wood Sculpture': 'canvas-bronze',
+  'Photography': 'canvas-photo',
+  'Digital Print': 'canvas-photo'
+};
+
+let artworks = [
+  { id:1, title:'City at Dusk', artist:'Diane Uwimana', medium:'Oil on Canvas', year:2024, price:500000, status:'Sold', highBid:500000, desc:"An abstract cityscape rendered in warm dusk tones, exploring the rhythm of Kigali's evening skyline." },
+  { id:2, title:'Ancestral Form', artist:'Emmanuel Rugamba', medium:'Bronze Sculpture', year:2023, price:800000, status:'Sold', highBid:900000, desc:'A bronze figure drawing on traditional form language, cast using lost-wax technique.' },
+  { id:3, title:'Kigali Mornings', artist:'Diane Uwimana', medium:'Acrylic on Canvas', year:2025, price:350000, status:'Available', highBid:0, desc:'A quieter companion piece to City at Dusk, capturing early light over the hills.' },
+  { id:4, title:'Silent Rhythm', artist:'Emmanuel Rugamba', medium:'Bronze Sculpture', year:2024, price:650000, status:'InAuction', highBid:680000, desc:"A study in balance and motion, this piece continues Rugamba's exploration of ancestral form." },
+  { id:5, title:'Ubwoba', artist:'Solange Keza', medium:'Digital Print', year:2025, price:280000, status:'Sold', highBid:260000, desc:'An exploration of African futurism through generative digital pattern work.' },
+  { id:6, title:'Harvest Season', artist:'Patrick Nshimiyimana', medium:'Wood Sculpture', year:2023, price:720000, status:'InAuction', highBid:0, desc:'Carved from reclaimed hardwood, depicting the cyclical rhythm of the agricultural calendar.' },
+  { id:7, title:'Streets of Kigali', artist:'Grace Mutesi', medium:'Photography', year:2025, price:200000, status:'Available', highBid:0, desc:'A documentary series capturing unguarded moments of daily life across the city.' }
+];
+
+let artists = [
+  { name:'Diane Uwimana', verified:true, bio:'Contemporary painter known for abstract cityscapes exploring light and urban rhythm.' },
+  { name:'Emmanuel Rugamba', verified:true, bio:'Sculptor working primarily in bronze and wood, drawing on ancestral form language.' },
+  { name:'Solange Keza', verified:false, bio:'Digital artist exploring African futurism through generative and print media.' },
+  { name:'Patrick Nshimiyimana', verified:true, bio:'Wood and stone sculptor inspired by Rwandan landscapes and agricultural cycles.' },
+  { name:'Grace Mutesi', verified:true, bio:'Documentary photographer capturing everyday Kigali life in duotone series.' }
+];
+
+let bidders = [
+  { id: 1, name: 'Jean Mugisha' },
+  { id: 2, name: 'Aline Uwase' },
+  { id: 3, name: 'Eric Habimana' },
+  { id: 4, name: 'David Karenzi' },
+  { id: 5, name: 'Claudine Mukamana' },
+  { id: 6, name: 'Patrick Niyonzima' }
+];
+
+let currentUser = null;
+
+// Real bid histories from the actual database (from schedule_auction/place_bid calls)
+const BID_HISTORY_DEFAULT = {
+  1: [{ bidder: 'Jean Mugisha', amount: 450000 }, { bidder: 'Aline Uwase', amount: 500000 }],
+  2: [{ bidder: 'Jean Mugisha', amount: 780000 }, { bidder: 'David Karenzi', amount: 820000 }, { bidder: 'Aline Uwase', amount: 900000 }],
+  4: [{ bidder: 'Claudine Mukamana', amount: 620000 }, { bidder: 'Patrick Niyonzima', amount: 680000 }],
+  5: [{ bidder: 'Eric Habimana', amount: 260000 }]
+};
+
+const bidHistory = {};
+
+function renderGallery(filter) {
+  filter = filter || (document.querySelector('.filter-btn.active') ? document.querySelector('.filter-btn.active').dataset.f : 'All');
+  const grid = document.getElementById('galleryGrid');
+  const list = filter === 'All' ? artworks : artworks.filter(a => a.status === filter);
+  grid.innerHTML = list.map(a => `
+    <div class="art-card" onclick="openPanel(${a.id})" onmousemove="spotlight(event,this)">
+      <div class="art-canvas">
+        <div class="${CANVAS_BY_MEDIUM[a.medium] || 'canvas-oil'}" style="position:absolute;inset:0;"></div>
+        <div class="spotlight"></div>
+        <div class="status-badge status-${a.status}">${a.status === 'InAuction' ? 'In Auction' : a.status}</div>
+      </div>
+      <div class="art-info">
+        <div class="medium">${a.medium} &middot; ${a.year}</div>
+        <h3>${a.title}</h3>
+        <div class="artist">${a.artist}</div>
+        <div class="price">${a.status === 'Sold' ? 'Sold for' : 'From'} ${a.price.toLocaleString()} RWF</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function spotlight(e, el) {
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+  el.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+}
+
+function filterArt(status, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  btn.dataset.f = status;
+  renderGallery(status);
+}
+
+function renderArtists() {
+  document.getElementById('artistsGrid').innerHTML = artists.map(ar => `
+    <div class="artist-card">
+      <div class="artist-top">
+        <h3>${ar.name}</h3>
+        <span class="${ar.verified ? 'verified' : 'unverified'}">${ar.verified ? 'VERIFIED' : 'PENDING'}</span>
+      </div>
+      <p>${ar.bio}</p>
+    </div>
+  `).join('');
+}
+
+function openPanel(id) {
+  const a = artworks.find(x => x.id === id);
+  if (!bidHistory[id]) bidHistory[id] = BID_HISTORY_DEFAULT[id] ? [...BID_HISTORY_DEFAULT[id]] : [];
+
+  document.getElementById('panelCanvas').innerHTML = `<div class="${CANVAS_BY_MEDIUM[a.medium] || 'canvas-oil'}" style="position:absolute;inset:0;"></div>`;
+
+  const canBid = a.status !== 'Sold';
+  const currentHigh = bidHistory[id].length ? bidHistory[id][bidHistory[id].length-1].amount : a.price;
+
+  document.getElementById('panelBody').innerHTML = `
+    <div class="lot">LOT No. ${String(id).padStart(3,'0')}</div>
+    <h2>${a.title}</h2>
+    <div class="by">${a.artist} &middot; ${a.medium}, ${a.year}</div>
+    <p class="desc">${a.desc}</p>
+    <div class="bid-box">
+      <div class="row"><span>Status</span><span>${a.status === 'InAuction' ? 'In Auction' : a.status}</span></div>
+      <div class="current">${currentHigh.toLocaleString()} RWF</div>
+      ${canBid ? `
+        <div class="bid-form">
+          <input type="number" id="bidInput_${id}" placeholder="Enter amount &gt; ${currentHigh.toLocaleString()}">
+          <button onclick="placeBid(${id})">Place Bid</button>
+        </div>
+        <div class="bid-msg" id="bidMsg_${id}"></div>
+      ` : `<div class="bid-msg ok">This piece has been sold and its provenance certificate issued.</div>`}
+    </div>
+    <div class="bid-history">
+      <div class="h-title">Bid History (simulated)</div>
+      ${bidHistory[id].length ? bidHistory[id].slice().reverse().map(b => `
+        <div class="entry"><span>${b.bidder}</span><span>${b.amount.toLocaleString()} RWF</span></div>
+      `).join('') : '<div class="entry"><span>No bids yet</span><span>&mdash;</span></div>'}
+    </div>
+    <div class="backend-note">
+      This bidding form is a front-end simulation for demonstration. The real validation
+      &mdash; rejecting bids that don't beat the current high bid, updating AUCTION and BID
+      tables, and enforcing the weekday/holiday restriction &mdash; is implemented in
+      PKG_AUCTION.place_bid within the Oracle database.
+    </div>
+  `;
+
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('panel').classList.add('open');
+}
+
+function placeBid(id) {
+  if (!currentUser) {
+    document.getElementById('loginOverlay').style.display = 'flex';
+    return;
+  }
+
+  const input = document.getElementById('bidInput_'+id);
+  const msg = document.getElementById('bidMsg_'+id);
+  const amount = Number(input.value);
+  const current = bidHistory[id].length ? bidHistory[id][bidHistory[id].length-1].amount : artworks.find(x=>x.id===id).price;
+
+  if (!amount || amount <= current) {
+    msg.className = 'bid-msg err';
+    msg.textContent = `Bid must exceed ${current.toLocaleString()} RWF.`;
+    return;
+  }
+  bidHistory[id].push({ bidder: currentUser.name, amount });
+  msg.className = 'bid-msg ok';
+  msg.textContent = `Bid accepted (simulated) as ${currentUser.name} \u2014 reopening lot view.`;
+  setTimeout(() => openPanel(id), 500);
+}
+
+function closePanel() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('panel').classList.remove('open');
+}
+
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  document.querySelectorAll('.navlinks a').forEach(a => a.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function populateBidderSelect() {
+  const sel = document.getElementById('bidderSelect');
+  sel.innerHTML = '<option value="">&mdash; Select a registered bidder &mdash;</option>' +
+    bidders.map(b => `<option value="${b.name}">${b.name} (Paddle #${String(100+b.id*7).padStart(3,'0')})</option>`).join('');
+}
+
+document.getElementById('bidderSelect').addEventListener('change', function() {
+  document.getElementById('paddlePreview').textContent = this.value ? `Bidding as ${this.value}` : '';
+  if (this.value) document.getElementById('bidderNameInput').value = '';
+});
+document.getElementById('bidderNameInput').addEventListener('input', function() {
+  if (this.value) {
+    document.getElementById('bidderSelect').value = '';
+    document.getElementById('paddlePreview').textContent = `Bidding as ${this.value} (guest)`;
+  }
+});
+
+function signIn() {
+  const selected = document.getElementById('bidderSelect').value;
+  const typed = document.getElementById('bidderNameInput').value.trim();
+  const name = selected || typed;
+
+  if (!name) {
+    document.getElementById('paddlePreview').textContent = 'Please select or enter a name to continue.';
+    document.getElementById('paddlePreview').style.color = '#c97a6a';
+    return;
+  }
+
+  const known = bidders.find(b => b.name === name);
+  currentUser = { name, paddle: known ? String(100+known.id*7).padStart(3,'0') : 'GST' };
+
+  document.getElementById('loginOverlay').style.display = 'none';
+  document.getElementById('userBadge').innerHTML =
+    `Bidding as <b>${currentUser.name}</b> &middot; Paddle #${currentUser.paddle} &nbsp; <a onclick="signOut()">Switch</a>`;
+}
+
+function signOut() {
+  currentUser = null;
+  document.getElementById('bidderSelect').value = '';
+  document.getElementById('bidderNameInput').value = '';
+  document.getElementById('paddlePreview').textContent = '';
+  document.getElementById('loginOverlay').style.display = 'flex';
+}
+
+populateBidderSelect();
+renderGallery('All');
+renderArtists();
+
+// ============================================================
+// CSV LIVE DATA LOADING
+// Detects ARTIST and ARTWORK table exports by column headers
+// and rebuilds the gallery/artists from real database rows.
+// ============================================================
+// ============================================================
+// CSV LIVE DATA LOADING (with true refresh via File System Access API)
+// ============================================================
+let fileHandles = null; // stored FileSystemFileHandle[] for refresh, when supported
+
+async function refreshLiveData() {
+  if (fileHandles) {
+    await readAndApplyHandles(fileHandles);
+    return;
+  }
+  if ('showOpenFilePicker' in window) {
+    try {
+      fileHandles = await window.showOpenFilePicker({
+        multiple: true,
+        types: [{ description: 'CSV files', accept: { 'text/csv': ['.csv'] } }]
+      });
+      await readAndApplyHandles(fileHandles);
+    } catch (err) {
+      if (err.name !== 'AbortError') console.error(err);
+    }
+  } else {
+    // Fallback for browsers without File System Access API (e.g. Firefox)
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.accept = '.csv';
+    input.onchange = () => handleFiles(Array.from(input.files));
+    input.click();
+  }
+}
+
+async function readAndApplyHandles(handles) {
+  const files = await Promise.all(handles.map(h => h.getFile()));
+  handleFiles(files);
+}
+
+function handleFiles(files) {
+  let loaded = 0;
+  const found = {};
+
+  files.forEach(file => {
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: function(res) {
+        const cols = res.meta.fields.map(f => f.trim().toUpperCase());
+        if (cols.includes('ARTISTID') && cols.includes('CONTACTEMAIL')) {
+          found.artist = res.data;
+        } else if (cols.includes('ARTWORKID') && cols.includes('STARTINGPRICE')) {
+          found.artwork = res.data;
+        } else if (cols.includes('ARTWORKID') && cols.includes('BIDDERNAME')) {
+          found.bids = res.data;
+        } else if (cols.includes('BIDDERID') && cols.includes('REGISTEREDDATE')) {
+          found.bidder = res.data;
+        }
+        loaded++;
+        if (loaded === files.length) applyLiveData(found);
+      }
+    });
+  });
+}
+
+function applyLiveData(found) {
+  const loadedParts = [];
+
+  if (found.artist) {
+    artists = found.artist.map(row => ({
+      id: Number(row.ARTISTID),
+      name: row.NAME,
+      verified: row.VERIFIEDSTATUS === 'Y',
+      bio: row.BIO || 'No biography on file yet.'
+    }));
+    renderArtists();
+    document.getElementById('statArtists').textContent = artists.length;
+    loadedParts.push('artists');
+  }
+
+  if (found.artwork) {
+    const artistLookup = {};
+    artists.forEach(a => artistLookup[a.id] = a.name);
+
+    artworks = found.artwork.map(row => ({
+      id: Number(row.ARTWORKID),
+      title: row.TITLE,
+      artist: artistLookup[Number(row.ARTISTID)] || ('Artist #' + row.ARTISTID),
+      medium: row.MEDIUM || 'Mixed Media',
+      year: row.YEARCREATED || '',
+      price: Number(row.STARTINGPRICE) || 0,
+      status: row.STATUS,
+      highBid: 0,
+      desc: 'Live record loaded from Alain_ArtGallery_DB.'
+    }));
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.filter-btn').classList.add('active');
+    renderGallery('All');
+
+    document.getElementById('statWorks').textContent = artworks.length;
+    const sold = artworks.filter(a => a.status === 'Sold');
+    document.getElementById('statSales').textContent = sold.length
+      ? sold.reduce((s,a)=>s+a.price,0).toLocaleString()
+      : '0';
+    loadedParts.push('artworks');
+  }
+
+  if (found.bidder) {
+    bidders = found.bidder.map(row => ({ id: Number(row.BIDDERID), name: row.NAME }));
+    populateBidderSelect();
+    loadedParts.push('bidders');
+  }
+
+  if (found.bids) {
+    // Clear existing (possibly simulated) history and rebuild from real data
+    Object.keys(bidHistory).forEach(k => delete bidHistory[k]);
+    found.bids.forEach(row => {
+      const artId = Number(row.ARTWORKID);
+      if (!bidHistory[artId]) bidHistory[artId] = [];
+      bidHistory[artId].push({
+        bidder: row.BIDDERNAME,
+        amount: Number(row.BIDAMOUNT) || 0,
+        time: row.BIDTIME
+      });
+    });
+    loadedParts.push('bid history');
+  }
+
+  const status = document.getElementById('liveStatus');
+  status.classList.add('live');
+  const btnHtml = `<button class="load-btn" onclick="refreshLiveData()">Refresh</button>`;
+  status.innerHTML = `Loaded live data: ${loadedParts.join(', ')} &mdash; refreshed at ${new Date().toLocaleTimeString()} ${btnHtml}`;
+}
+</script>
+
+</body>
+</html>
