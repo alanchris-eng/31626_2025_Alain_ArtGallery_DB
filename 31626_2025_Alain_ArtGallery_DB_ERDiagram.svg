@@ -1,0 +1,220 @@
+<svg viewBox="0 0 1520 1200" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="one" markerWidth="14" markerHeight="14" refX="10" refY="5" orient="auto">
+      <path d="M2,0 L2,10 M6,0 L6,10" fill="none" stroke="#3A362A" stroke-width="1.5"/>
+    </marker>
+    <marker id="many" markerWidth="16" markerHeight="16" refX="12" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12" fill="none" stroke="#3A362A" stroke-width="1.5"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1520" height="1200" fill="#FBF9F4"/>
+
+  <text x="40" y="40" font-size="22" font-weight="700" fill="#1A1815">Entity-Relationship Diagram</text>
+  <text x="40" y="62" font-size="12" fill="#8B8477">DPR400210 Capstone &#8226; Phase III &#8226; Digital Art Gallery &amp; Auction Bidding Platform &#8226; Normalized to 3NF</text>
+
+  <!-- ============ Legend ============ -->
+  <g font-size="11" fill="#3A362A">
+    <rect x="40" y="80" width="14" height="14" fill="#C9A464"/>
+    <text x="60" y="91">PK = Primary Key</text>
+    <rect x="180" y="80" width="14" height="14" fill="#7C8B72"/>
+    <text x="200" y="91">FK = Foreign Key</text>
+    <text x="320" y="91">||&#8212; = one</text>
+    <text x="420" y="91">&#8212;&lt; = many</text>
+  </g>
+
+  <!-- ================================================================= -->
+  <!-- ENTITY: ARTIST  x=60 y=110 w=260 h=162 -->
+  <!-- ================================================================= -->
+  <g>
+    <rect x="60" y="110" width="260" height="162" fill="#FFFFFF" stroke="#B08D4F" stroke-width="1.5"/>
+    <rect x="60" y="110" width="260" height="30" fill="#EFE7D8"/>
+    <text x="190" y="130" font-size="13" font-weight="700" text-anchor="middle" fill="#1A1815">ARTIST</text>
+    <text x="72" y="156" font-size="11.5" fill="#8B6F35" font-weight="700">PK  ArtistID</text>
+    <text x="72" y="176" font-size="11.5" fill="#1A1815">Name</text>
+    <text x="72" y="196" font-size="11.5" fill="#1A1815">Bio</text>
+    <text x="72" y="216" font-size="11.5" fill="#1A1815">VerifiedStatus</text>
+    <text x="72" y="236" font-size="11.5" fill="#1A1815">ContactEmail (UQ)</text>
+    <text x="72" y="256" font-size="11.5" fill="#1A1815">JoinDate</text>
+  </g>
+
+  <!-- ================================================================= -->
+  <!-- ENTITY: BIDDER  x=1200 y=110 w=260 h=140 -->
+  <!-- ================================================================= -->
+  <g>
+    <rect x="1200" y="110" width="260" height="140" fill="#FFFFFF" stroke="#B08D4F" stroke-width="1.5"/>
+    <rect x="1200" y="110" width="260" height="30" fill="#EFE7D8"/>
+    <text x="1330" y="130" font-size="13" font-weight="700" text-anchor="middle" fill="#1A1815">BIDDER</text>
+    <text x="1212" y="156" font-size="11.5" fill="#8B6F35" font-weight="700">PK  BidderID</text>
+    <text x="1212" y="176" font-size="11.5" fill="#1A1815">Name</text>
+    <text x="1212" y="196" font-size="11.5" fill="#1A1815">Email (UQ)</text>
+    <text x="1212" y="216" font-size="11.5" fill="#1A1815">Phone</text>
+    <text x="1212" y="236" font-size="11.5" fill="#1A1815">RegisteredDate</text>
+  </g>
+
+  <!-- ================================================================= -->
+  <!-- ENTITY: ARTWORK  x=60 y=340 w=260 h=184 -->
+  <!-- ================================================================= -->
+  <g>
+    <rect x="60" y="340" width="260" height="184" fill="#FFFFFF" stroke="#B08D4F" stroke-width="1.5"/>
+    <rect x="60" y="340" width="260" height="30" fill="#EFE7D8"/>
+    <text x="190" y="360" font-size="13" font-weight="700" text-anchor="middle" fill="#1A1815">ARTWORK</text>
+    <text x="72" y="386" font-size="11.5" fill="#8B6F35" font-weight="700">PK  ArtworkID</text>
+    <text x="72" y="406" font-size="11.5" fill="#7C8B72" font-weight="700">FK  ArtistID</text>
+    <text x="72" y="426" font-size="11.5" fill="#1A1815">Title</text>
+    <text x="72" y="446" font-size="11.5" fill="#1A1815">Medium</text>
+    <text x="72" y="466" font-size="11.5" fill="#1A1815">YearCreated</text>
+    <text x="72" y="486" font-size="11.5" fill="#1A1815">StartingPrice</text>
+    <text x="72" y="506" font-size="11.5" fill="#1A1815">Status</text>
+  </g>
+
+  <!-- ================================================================= -->
+  <!-- ENTITY: AUCTION  x=590 y=340 w=280 h=206 -->
+  <!-- ================================================================= -->
+  <g>
+    <rect x="590" y="340" width="280" height="206" fill="#FFFFFF" stroke="#B08D4F" stroke-width="1.5"/>
+    <rect x="590" y="340" width="280" height="30" fill="#EFE7D8"/>
+    <text x="730" y="360" font-size="13" font-weight="700" text-anchor="middle" fill="#1A1815">AUCTION</text>
+    <text x="602" y="386" font-size="11.5" fill="#8B6F35" font-weight="700">PK  AuctionID</text>
+    <text x="602" y="406" font-size="11.5" fill="#7C8B72" font-weight="700">FK  ArtworkID</text>
+    <text x="602" y="426" font-size="11.5" fill="#1A1815">StartTime</text>
+    <text x="602" y="446" font-size="11.5" fill="#1A1815">EndTime</text>
+    <text x="602" y="466" font-size="11.5" fill="#1A1815">ReservePrice</text>
+    <text x="602" y="486" font-size="11.5" fill="#1A1815">CurrentHighestBid</text>
+    <text x="602" y="506" font-size="11.5" fill="#7C8B72" font-weight="700">FK  WinningBidderID</text>
+    <text x="602" y="526" font-size="11.5" fill="#1A1815">Status</text>
+  </g>
+
+  <!-- ================================================================= -->
+  <!-- ENTITY: PUBLIC_HOLIDAY  x=1200 y=340 w=260 h=74 -->
+  <!-- ================================================================= -->
+  <g>
+    <rect x="1200" y="340" width="260" height="74" fill="#FFFFFF" stroke="#B08D4F" stroke-width="1.5"/>
+    <rect x="1200" y="340" width="260" height="30" fill="#EFE7D8"/>
+    <text x="1330" y="360" font-size="13" font-weight="700" text-anchor="middle" fill="#1A1815">PUBLIC_HOLIDAY</text>
+    <text x="1212" y="386" font-size="11.5" fill="#8B6F35" font-weight="700">PK  HolidayDate</text>
+    <text x="1212" y="404" font-size="11.5" fill="#1A1815">Description</text>
+  </g>
+  <text x="1200" y="430" font-size="10" fill="#8B8477" font-style="italic">Reference table &#8212; read by</text>
+  <text x="1200" y="443" font-size="10" fill="#8B8477" font-style="italic">trigger logic, not a stored FK</text>
+
+  <!-- ================================================================= -->
+  <!-- ENTITY: PROVENANCE_RECORD  x=60 y=600 w=260 h=140 -->
+  <!-- ================================================================= -->
+  <g>
+    <rect x="60" y="600" width="260" height="140" fill="#FFFFFF" stroke="#B08D4F" stroke-width="1.5"/>
+    <rect x="60" y="600" width="260" height="30" fill="#EFE7D8"/>
+    <text x="190" y="620" font-size="13" font-weight="700" text-anchor="middle" fill="#1A1815">PROVENANCE_RECORD</text>
+    <text x="72" y="646" font-size="11.5" fill="#8B6F35" font-weight="700">PK  ProvenanceID</text>
+    <text x="72" y="666" font-size="11.5" fill="#7C8B72" font-weight="700">FK  ArtworkID</text>
+    <text x="72" y="686" font-size="11.5" fill="#1A1815">OwnerName</text>
+    <text x="72" y="706" font-size="11.5" fill="#1A1815">TransferDate</text>
+    <text x="72" y="726" font-size="11.5" fill="#1A1815">CertificateNumber (UQ)</text>
+  </g>
+
+  <!-- ================================================================= -->
+  <!-- ENTITY: BID  x=430 y=600 w=260 h=140 -->
+  <!-- ================================================================= -->
+  <g>
+    <rect x="430" y="600" width="260" height="140" fill="#FFFFFF" stroke="#B08D4F" stroke-width="1.5"/>
+    <rect x="430" y="600" width="260" height="30" fill="#EFE7D8"/>
+    <text x="560" y="620" font-size="13" font-weight="700" text-anchor="middle" fill="#1A1815">BID</text>
+    <text x="442" y="646" font-size="11.5" fill="#8B6F35" font-weight="700">PK  BidID</text>
+    <text x="442" y="666" font-size="11.5" fill="#7C8B72" font-weight="700">FK  AuctionID</text>
+    <text x="442" y="686" font-size="11.5" fill="#7C8B72" font-weight="700">FK  BidderID</text>
+    <text x="442" y="706" font-size="11.5" fill="#1A1815">BidAmount</text>
+    <text x="442" y="726" font-size="11.5" fill="#1A1815">BidTime</text>
+  </g>
+
+  <!-- ================================================================= -->
+  <!-- ENTITY: PAYMENT  x=800 y=600 w=260 h=162 -->
+  <!-- ================================================================= -->
+  <g>
+    <rect x="800" y="600" width="260" height="162" fill="#FFFFFF" stroke="#B08D4F" stroke-width="1.5"/>
+    <rect x="800" y="600" width="260" height="30" fill="#EFE7D8"/>
+    <text x="930" y="620" font-size="13" font-weight="700" text-anchor="middle" fill="#1A1815">PAYMENT</text>
+    <text x="812" y="646" font-size="11.5" fill="#8B6F35" font-weight="700">PK  PaymentID</text>
+    <text x="812" y="666" font-size="11.5" fill="#7C8B72" font-weight="700">FK  AuctionID (UQ)</text>
+    <text x="812" y="686" font-size="11.5" fill="#7C8B72" font-weight="700">FK  BidderID</text>
+    <text x="812" y="706" font-size="11.5" fill="#1A1815">Amount</text>
+    <text x="812" y="726" font-size="11.5" fill="#1A1815">PaymentDate</text>
+    <text x="812" y="746" font-size="11.5" fill="#1A1815">PaymentMethod</text>
+  </g>
+
+  <!-- ================================================================= -->
+  <!-- ENTITY: AUDIT_LOG  x=1200 y=460 w=260 h=162 -->
+  <!-- ================================================================= -->
+  <g>
+    <rect x="1200" y="460" width="260" height="162" fill="#FFFFFF" stroke="#B08D4F" stroke-width="1.5"/>
+    <rect x="1200" y="460" width="260" height="30" fill="#EFE7D8"/>
+    <text x="1330" y="480" font-size="13" font-weight="700" text-anchor="middle" fill="#1A1815">AUDIT_LOG</text>
+    <text x="1212" y="506" font-size="11.5" fill="#8B6F35" font-weight="700">PK  AuditID</text>
+    <text x="1212" y="526" font-size="11.5" fill="#1A1815">TableName</text>
+    <text x="1212" y="546" font-size="11.5" fill="#1A1815">Operation</text>
+    <text x="1212" y="566" font-size="11.5" fill="#1A1815">ChangedBy</text>
+    <text x="1212" y="586" font-size="11.5" fill="#1A1815">ChangeDate</text>
+    <text x="1212" y="606" font-size="11.5" fill="#1A1815">Details</text>
+  </g>
+  <text x="1200" y="638" font-size="10" fill="#8B8477" font-style="italic">Populated generically by triggers</text>
+  <text x="1200" y="651" font-size="10" fill="#8B8477" font-style="italic">across all tables &#8212; no stored FK</text>
+
+  <!-- ================================================================= -->
+  <!-- RELATIONSHIPS -->
+  <!-- ================================================================= -->
+
+  <!-- ARTIST 1-to-M ARTWORK -->
+  <line x1="190" y1="272" x2="190" y2="340" stroke="#3A362A" stroke-width="1.5" marker-end="url(#many)"/>
+  <text x="198" y="308" font-size="10.5" fill="#3A362A">creates</text>
+
+  <!-- ARTWORK 1-to-M AUCTION -->
+  <line x1="320" y1="432" x2="590" y2="432" stroke="#3A362A" stroke-width="1.5" marker-end="url(#many)"/>
+  <text x="400" y="424" font-size="10.5" fill="#3A362A">listed in</text>
+
+  <!-- ARTWORK 1-to-M PROVENANCE_RECORD -->
+  <line x1="190" y1="524" x2="190" y2="600" stroke="#3A362A" stroke-width="1.5" marker-end="url(#many)"/>
+  <text x="198" y="566" font-size="10.5" fill="#3A362A">certified by</text>
+
+  <!-- AUCTION 1-to-M BID -->
+  <line x1="700" y1="546" x2="620" y2="600" stroke="#3A362A" stroke-width="1.5" marker-end="url(#many)"/>
+  <text x="640" y="580" font-size="10.5" fill="#3A362A">receives</text>
+
+  <!-- AUCTION 1-to-1 PAYMENT -->
+  <line x1="850" y1="546" x2="920" y2="600" stroke="#3A362A" stroke-width="1.5" marker-start="url(#one)" marker-end="url(#one)"/>
+  <text x="855" y="580" font-size="10.5" fill="#3A362A">settled by</text>
+
+  <!-- BIDDER 1-to-M BID (long diagonal) -->
+  <path d="M1200,200 C 900,340 700,470 610,600" fill="none" stroke="#3A362A" stroke-width="1.5"/>
+  <text x="920" y="380" font-size="10.5" fill="#3A362A">places</text>
+
+  <!-- BIDDER 1-to-M AUCTION (WinningBidderID) -->
+  <path d="M1200,160 C 1000,180 900,240 870,340" fill="none" stroke="#3A362A" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="960" y="230" font-size="10.5" fill="#3A362A" font-style="italic">wins (optional)</text>
+
+  <!-- BIDDER 1-to-M PAYMENT -->
+  <path d="M1330,250 C 1330,420 1100,520 1060,650" fill="none" stroke="#3A362A" stroke-width="1.5"/>
+  <text x="1160" y="480" font-size="10.5" fill="#3A362A">pays via</text>
+
+  <!-- PUBLIC_HOLIDAY dashed reference to AUCTION/BID rules -->
+  <path d="M1200,377 C 1050,377 950,377 870,400" fill="none" stroke="#A85C3F" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="960" y="368" font-size="10" fill="#A85C3F" font-style="italic">checked by trg_block_*</text>
+
+  <!-- ================================================================= -->
+  <!-- 3NF NORMALIZATION NOTE -->
+  <!-- ================================================================= -->
+  <rect x="60" y="800" width="1400" height="150" fill="#EFE7D8" stroke="#D8D0BC" stroke-width="1"/>
+  <text x="80" y="828" font-size="13" font-weight="700" fill="#8B6F35">NORMALIZATION &#8212; THIRD NORMAL FORM (3NF)</text>
+  <text x="80" y="854" font-size="12" fill="#1A1815">
+    <tspan x="80" dy="0"><tspan font-weight="700">1NF:</tspan> Every attribute holds a single atomic value (e.g. no comma-separated bidder lists inside AUCTION); every table has a defined primary key.</tspan>
+  </text>
+  <text x="80" y="878" font-size="12" fill="#1A1815">
+    <tspan font-weight="700">2NF:</tspan> All tables use single-column surrogate primary keys (IDENTITY), so no partial dependency on a composite key is possible.
+  </text>
+  <text x="80" y="902" font-size="12" fill="#1A1815">
+    <tspan font-weight="700">3NF:</tspan> No transitive dependencies &#8212; e.g. ArtistName is never stored on ARTWORK (only ArtistID), CurrentHighestBid on AUCTION is a derived/cached value maintained by
+  </text>
+  <text x="80" y="922" font-size="12" fill="#1A1815">
+    PKG_AUCTION.place_bid rather than introducing redundancy, and BID never repeats artwork or artist details &#8212; those are reached only via AUCTION &#8594; ARTWORK &#8594; ARTIST.
+  </text>
+  <text x="80" y="944" font-size="11" fill="#8B8477" font-style="italic">Ndayishimiye Alain Christian &#183; Student ID 31626/2025 &#183; DPR400210 Capstone Project</text>
+
+</svg>
